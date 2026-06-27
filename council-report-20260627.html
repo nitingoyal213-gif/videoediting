@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Council Report — Recompose Legal Review</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f7f7f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  .wrapper { max-width: 820px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* Header */
+  .header { border-bottom: 2px solid #1c2b1c; padding-bottom: 28px; margin-bottom: 36px; }
+  .header .label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
+  .header h1 { font-size: 28px; font-weight: 700; color: #1c2b1c; line-height: 1.3; }
+  .header .meta { margin-top: 10px; font-size: 13px; color: #666; }
+
+  /* Question box */
+  .question-box {
+    background: #1c2b1c;
+    color: #c5f135;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .question-box .q-label { font-weight: 700; letter-spacing: 0.08em; font-size: 11px; text-transform: uppercase; margin-bottom: 8px; color: #8aaa70; }
+
+  /* Verdict sections */
+  .section { margin-bottom: 32px; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #888; margin-bottom: 8px;
+  }
+  .section h2 { font-size: 20px; font-weight: 700; color: #1c2b1c; margin-bottom: 14px; }
+  .section p { color: #333; margin-bottom: 12px; }
+  .section p:last-child { margin-bottom: 0; }
+
+  /* Highlight cards */
+  .agrees-card { background: #eef7e8; border-left: 4px solid #1c2b1c; padding: 18px 20px; border-radius: 0 8px 8px 0; }
+  .clashes-card { background: #fff8ee; border-left: 4px solid #e8a020; padding: 18px 20px; border-radius: 0 8px 8px 0; }
+  .blindspot-card { background: #fef2f2; border-left: 4px solid #cc2222; padding: 18px 20px; border-radius: 0 8px 8px 0; }
+  .rec-card { background: #1c2b1c; color: #e8f5d8; padding: 24px 28px; border-radius: 10px; }
+  .rec-card h2 { color: #c5f135; margin-bottom: 14px; }
+  .rec-card p { color: #cce0b8; margin-bottom: 12px; }
+
+  /* One thing */
+  .one-thing {
+    background: #c5f135;
+    color: #1c2b1c;
+    padding: 24px 28px;
+    border-radius: 10px;
+  }
+  .one-thing .ot-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; opacity: 0.6; }
+  .one-thing h2 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .one-thing p { font-size: 15px; line-height: 1.65; }
+
+  /* Agreement visual */
+  .advisor-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .advisor-chip {
+    background: white;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .advisor-chip .advisor-name { font-weight: 700; font-size: 11px; color: #1c2b1c; margin-bottom: 4px; }
+  .advisor-chip .advisor-badge { font-size: 10px; border-radius: 4px; padding: 2px 6px; font-weight: 600; }
+  .badge-strong { background: #c5f135; color: #1c2b1c; }
+  .badge-blind { background: #fde8e8; color: #cc2222; }
+  .badge-neutral { background: #f0f0f0; color: #555; }
+
+  /* Collapsible */
+  details { margin-bottom: 10px; }
+  summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1c2b1c;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▶"; font-size: 10px; color: #888; transition: transform 0.2s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  .detail-content {
+    padding: 16px 18px;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.65;
+  }
+  .detail-content p { margin-bottom: 10px; }
+  .detail-content p:last-child { margin-bottom: 0; }
+  .detail-content strong { color: #1c2b1c; }
+
+  /* Reviewer summary */
+  .peer-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+  .peer-row .peer-num { flex-shrink: 0; width: 22px; height: 22px; background: #e8f5d8; border-radius: 50%; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: #1c2b1c; }
+  .peer-row .peer-text { font-size: 13px; color: #444; line-height: 1.55; }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid #e0e0e0; margin: 36px 0; }
+
+  /* Footer */
+  .footer { font-size: 12px; color: #aaa; text-align: center; padding-top: 24px; border-top: 1px solid #e8e8e8; }
+
+  @media (max-width: 600px) {
+    .advisor-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="label">LLM Council · Legal Review</div>
+    <h1>Recompose (getrecompose.com)<br>Legal &amp; Regulatory Risk Assessment</h1>
+    <div class="meta">5 advisors · 5 peer reviews · Chairman synthesis · June 27, 2026</div>
+  </div>
+
+  <!-- Question -->
+  <div class="question-box">
+    <div class="q-label">The Question</div>
+    What are the legal risks, liability exposure, and regulatory dangers for Recompose — a GLP-1 health information platform claiming to solve "information overload" around Ozempic / Wegovy / Mounjaro — given their brand claims? Key claims reviewed: <em>"figuring out what actually matters," "we've become obsessed with solving that," "every search creates 20 more opinions," "RETHINK. REBUILD. RECOMPOSE."</em> No disclaimer language visible anywhere in the brand deck.
+  </div>
+
+  <!-- Advisor alignment visual -->
+  <div class="section">
+    <div class="section-label">Advisor Positions</div>
+    <div class="advisor-grid">
+      <div class="advisor-chip">
+        <div class="advisor-name">The Contrarian</div>
+        <span class="advisor-badge badge-strong">Strongest</span>
+      </div>
+      <div class="advisor-chip">
+        <div class="advisor-name">First Principles</div>
+        <span class="advisor-badge badge-neutral">Aligned</span>
+      </div>
+      <div class="advisor-chip">
+        <div class="advisor-name">The Expansionist</div>
+        <span class="advisor-badge badge-blind">Blind spot</span>
+      </div>
+      <div class="advisor-chip">
+        <div class="advisor-name">The Outsider</div>
+        <span class="advisor-badge badge-neutral">Aligned</span>
+      </div>
+      <div class="advisor-chip">
+        <div class="advisor-name">The Executor</div>
+        <span class="advisor-badge badge-neutral">Aligned</span>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Where council agrees -->
+  <div class="section">
+    <div class="section-label">High-Confidence Signal</div>
+    <h2>Where the Council Agrees</h2>
+    <div class="agrees-card">
+      <p>Every advisor, regardless of angle, identified the same structural problem: the phrase <strong>"figuring out what actually matters"</strong> is doing catastrophic legal work. This is not a minor copywriting issue. It is a direct claim of editorial authority over medical information for a population taking prescription drugs with serious documented side effects. When you tell GLP-1 patients which information matters, you are by logical implication telling them which information doesn't — and that triage function is what regulators and plaintiffs' lawyers call a clinical decision.</p>
+      <p>The <strong>absence of any disclaimer language</strong> is unanimously treated as a smoking gun, not an oversight. The combination of confident authority claims ("we've become obsessed with solving that") plus comparative superiority claims ("every search creates 20 more opinions") plus zero visible disclaimer creates the full negligence theory in a single brand deck.</p>
+      <p><strong>FDA SaMD exposure</strong> is agreed upon across all perspectives. The branding does not matter. The regulatory question is functional: does this software influence clinical decisions? Given the platform's stated purpose, the answer is yes.</p>
+      <p><strong>FTC health claim requirements apply now</strong> — not when they scale, not when they raise a Series A.</p>
+    </div>
+  </div>
+
+  <!-- Where council clashes -->
+  <div class="section">
+    <div class="section-label">Genuine Disagreement</div>
+    <h2>Where the Council Clashes</h2>
+    <div class="clashes-card">
+      <p>The Expansionist takes a fundamentally different position: regulatory risk is a moat-building opportunity. Get clean, get certified, become the only platform healthcare providers can confidently recommend. The other four advisors implicitly reject this as dangerously premature — you cannot pursue a regulatory legitimacy strategy while actively operating in a legally ambiguous position. <strong>The Expansionist is not wrong about the long-term opportunity. The Expansionist is wrong about timing.</strong> A single adverse event before that architecture is built ends the strategy entirely.</p>
+      <p>The deeper disagreement is about category. The First Principles Thinker argues Recompose is a <strong>medical device company that believes it is a media company</strong>, and that category error is where the liability lives. The Executor treats it as a legal compliance problem with a known checklist. These views are not reconcilable — one says the business model requires structural rethinking, the other says the business model is fine with better paperwork. The council did not resolve this, and it is the most important strategic question Recompose faces.</p>
+    </div>
+  </div>
+
+  <!-- Blind spots -->
+  <div class="section">
+    <div class="section-label">What the Council Caught in Peer Review</div>
+    <h2>Blind Spots the Council Caught</h2>
+    <div class="blindspot-card">
+      <p><strong>All five peer reviewers independently identified the same gap</strong> that all five advisors missed: <strong>State Attorney General enforcement</strong> is the most immediate existential threat.</p>
+      <p>California's UCL and CLRA, New York GBL 349, and Texas DTPA are state consumer protection statutes with <strong>private rights of action, fee-shifting provisions</strong>, and no requirement to wait for federal agencies to move first. A California AG civil investigative demand (CID) is cheaper to initiate, faster to land, and more immediately company-ending for a pre-revenue startup than an FTC inquiry. State AGs have been aggressive on health and wellness platform enforcement — and "information curation" platforms making implied clinical claims are exactly the pattern they have pursued.</p>
+      <p>Recompose's brand deck, exactly as written, is a CID waiting to happen in California. This is the highest-probability near-term threat, and it was invisible to all five original advisors.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Recommendation -->
+  <div class="section">
+    <div class="rec-card">
+      <div class="section-label" style="color:#8aaa70;">The Recommendation</div>
+      <h2>Make the binary choice now.</h2>
+      <p>Recompose needs to decide — before publishing another word of content at scale — whether they are a <strong>media company</strong> or a <strong>clinical decision support tool</strong>.</p>
+      <p><strong>If media company:</strong> Hard disclaimers visible at every point of content consumption (not buried in ToS), zero comparative superiority claims, remove "what actually matters" framing, documented content review by licensed clinicians. This doesn't eliminate liability but moves them to defensible ground.</p>
+      <p><strong>If clinical decision support tool:</strong> They are building a Software as a Medical Device. FDA regulatory counsel must be engaged before launch. The Expansionist's SaMD strategy is right for this path — but only after honestly acknowledging what the product actually is.</p>
+      <p><strong>What they cannot do</strong> is continue with the current framing. The brand deck as written is a plaintiff lawyer's exhibit. It claims authority without accountability, makes comparative superiority arguments that establish duty of care, and provides no visible mechanism by which a user would know they are not receiving medical advice. Applied to a population taking drugs associated with pancreatitis and thyroid tumors, this is indefensible.</p>
+    </div>
+  </div>
+
+  <!-- One thing -->
+  <div class="section">
+    <div class="one-thing">
+      <div class="ot-label">The One Thing to Do First</div>
+      <h2>Hire a healthcare regulatory attorney this week — and have them read the brand deck.</h2>
+      <p>Not the ToS draft. Not a terms of service template. The brand deck. Get a written opinion on whether the current positioning, exactly as written, constitutes an implied clinical claim under FTC health claim standards and FDA's intended use doctrine. That opinion will either confirm the platform needs structural changes before any further public-facing language is published, or it will define the precise boundaries within which the current framing is defensible. Everything else — disclaimers, content audits, state law analysis, SaMD strategy — flows from that determination. Starting with the ToS treats a structural problem as a paperwork problem.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Advisor details (collapsed) -->
+  <div class="section">
+    <div class="section-label">Full Advisor Responses</div>
+    <h2 style="margin-bottom:16px;">Individual Perspectives</h2>
+
+    <details>
+      <summary>The Contrarian — <em>Strongest response (unanimous peer vote)</em></summary>
+      <div class="detail-content">
+        <p>The fatal flaw here is that "figuring out what actually matters" IS medical advice the moment you apply it to GLP-1 medications.</p>
+        <p><strong>The FTC trap is already sprung.</strong> Their own language — "we've become obsessed with solving that" — is an implied efficacy claim. They're not just aggregating information; they're promising to tell you which information matters for your health. That's a material representation. If someone follows their curated guidance and experiences adverse effects from dosing, timing, or drug interactions, plaintiff lawyers don't need to prove Recompose gave bad advice. They just need to prove Recompose positioned itself as the authoritative filter — which the deck does explicitly.</p>
+        <p><strong>FDA jurisdiction is closer than they think.</strong> The moment their "curation" involves telling users what to prioritize about GLP-1 medications — dosing windows, injection sites, managing nausea, food interactions — they're functioning as an uncleared digital health tool. FDA's Software as a Medical Device (SaMD) guidance captures software that influences medical decisions. "Figuring out what actually matters" about a prescription drug IS influencing a medical decision.</p>
+        <p><strong>The negligence theory writes itself.</strong> They've publicly claimed superiority over organic search ("every search creates 20 more opinions"). That comparative claim sets a duty of care. When their curation fails — and it will — plaintiffs argue they relied on Recompose INSTEAD of consulting a physician precisely because Recompose promised to cut through the noise.</p>
+        <p><strong>What's conspicuously absent:</strong> Any disclaimer language visible in the deck. No "consult your doctor." No "this is not medical advice." That absence, combined with the confident brand positioning, is the most objectionable thing a plaintiff lawyer will find.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>The First Principles Thinker</summary>
+      <div class="detail-content">
+        <p>The real question isn't "what are the legal risks" — it's "what is Recompose actually doing, and does the law have a category for it?"</p>
+        <p>Strip away the marketing language. What they're describing is a system that takes a person's health context, filters medical information, and tells them "what actually matters." That is clinical decision support. It doesn't matter that they call it "information curation."</p>
+        <p>The first-principles problem: the moment you tell a GLP-1 patient which information matters about their medication, you are implicitly telling them which information doesn't matter. You are making a triage decision on medical content for a specific patient population taking drugs with serious side effects (pancreatitis, thyroid tumors, gastroparesis).</p>
+        <p>The FDA's SaMD framework doesn't care about your brand narrative. It asks: does this software influence clinical decisions? If Recompose's output changes what a patient does or doesn't ask their doctor, that's a yes.</p>
+        <p>The actually dangerous claim isn't anything specific on their site. It's the structural promise: "we'll tell you what matters." Because the logical corollary — "and you can rely on that" — is what plaintiff lawyers will argue every injured user believed.</p>
+        <p>The question Recompose should be asking isn't "are our claims compliant?" It's "are we a medical device company that thinks it's a media company?" That category error is where the liability lives.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>The Expansionist — <em>Biggest blind spot (unanimous peer flag)</em></summary>
+      <div class="detail-content">
+        <p>The legal structure question is actually the wrong frame. The real question is: what does regulatory clarity unlock?</p>
+        <p>If Recompose gets their legal architecture airtight — proper disclaimers, licensed clinical reviewers, clear "information not advice" scaffolding, FTC-compliant evidence standards — they become the only platform in this space that healthcare providers can confidently recommend to patients. That's the moat nobody else is building.</p>
+        <p>GLP-1 prescribers right now are drowning in patient questions they can't answer at scale. If Recompose has clean legal standing, they can formalize partnerships with endocrinologists, obesity medicine specialists, and GLP-1 clinics. "We recommend Recompose" from a prescriber is worth 10x any paid acquisition channel.</p>
+        <p>The bigger play: FDA's Digital Health Center of Excellence is actively creating frameworks for SaMD. Most companies run from this. Recompose should run toward it. Getting early de novo classification or pre-certification would create a regulatory moat that takes competitors 3-5 years to replicate.</p>
+        <p>The winner in this space won't be the most viral — it'll be the most trusted. Legal rigor is how you manufacture trust at scale.</p>
+        <p><em>Note from peer review: This response answers a different question. It doesn't engage with what FDA or FTC would find objectionable about the current positioning, and ignores that a single adverse event before the SaMD strategy is built ends the strategy entirely.</em></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>The Outsider</summary>
+      <div class="detail-content">
+        <p>Coming in completely cold: this company is threading a needle so thin it's nearly invisible.</p>
+        <p>They claim they're solving "information overload" — not giving medical advice. But they've planted themselves squarely in GLP-1 territory and made explicit promises about helping people figure out "what actually matters" regarding their health. That phrase is the legal tripwire. A regulator or plaintiffs' attorney reads "what actually matters" and hears: "we will tell you what medical decisions matter."</p>
+        <p>The framing screams curation. Curation implies judgment. Medical judgment from a non-licensed entity is practicing medicine without a license in most jurisdictions.</p>
+        <p>The tagline "RETHINK. REBUILD. RECOMPOSE." applied to a health context sounds like they're encouraging people to reconsider medical decisions. That's not neutral. That's directive.</p>
+        <p>From fresh eyes: this looks indistinguishable from a health advice platform that added the word "information" to dodge FDA scrutiny. The FTC has gone after exactly this pattern.</p>
+        <p>One alarming question no insider seems to be asking: if a user follows Recompose's curated guidance, stops their medication, or mismanages their dose — who is liable? Their framing doesn't answer that. That silence is the tell.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>The Executor</summary>
+      <div class="detail-content">
+        <p><strong>Monday Morning Legal To-Do List — in priority order:</strong></p>
+        <p><strong>1. Get an FTC disclosure policy drafted this week.</strong> Their "figuring out what actually matters" framing is editorial curation. The moment they recommend one approach over another — a supplement, a dosing schedule, a food protocol — they're making health claims. FTC health claim rules apply now. Cost: $2–5k with a healthcare-focused attorney.</p>
+        <p><strong>2. Hire a healthcare regulatory attorney, not a generalist.</strong> GLP-1 is FDA-regulated territory. Any content touching dosing, drug interactions, or side effect management triggers FDA's guidance on digital health tools.</p>
+        <p><strong>3. Draft and implement Terms of Service with a hard medical disclaimer.</strong> "This is not medical advice" doesn't fully protect them, but its absence is indefensible. It needs to be visible, not buried.</p>
+        <p><strong>4. Audit every piece of existing content against FDA's "intended use" doctrine.</strong> If any content implies their platform helps users make clinical decisions about their GLP-1 medication, they may already be operating as an uncleared digital health device under 21 CFR Part 11.</p>
+        <p><strong>5. Check state telehealth laws before expanding.</strong> If they ever pair this with any human expert interaction — coaches, nurses, pharmacists — they've entered a state-by-state regulatory maze.</p>
+        <p><strong>The single fastest failure mode:</strong> A user follows their curated advice, has an adverse event, and their lawyers argue Recompose functioned as a medical device without FDA clearance. That's existential.</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- Peer review highlights (collapsed) -->
+  <details>
+    <summary>Peer Review Highlights</summary>
+    <div class="detail-content">
+      <p><strong>Strongest response (5/5 votes):</strong> The Contrarian. It identified the specific FTC trap mechanism, the SaMD jurisdictional hook, and built the negligence theory from the comparative superiority claim. Most prosecutorial finding: absent disclaimers + confident positioning = smoking gun.</p>
+      <p><strong>Biggest blind spot (5/5 votes):</strong> The Expansionist. Reframes risk as opportunity without engaging the actual question. Ignores what happens if a user is harmed before the SaMD strategy is built.</p>
+      <p><strong>What all five original advisors missed (identified independently by all 5 reviewers):</strong> State AG enforcement. California UCL/CLRA, New York GBL 349, Texas DTPA — state consumer protection statutes with private rights of action and fee-shifting that don't require federal coordination. For a pre-revenue startup, a state AG civil investigative demand (CID) is more immediately existential than an FTC inquiry. This was the single biggest gap in the original analysis.</p>
+    </div>
+  </details>
+
+  <hr>
+
+  <!-- Footer -->
+  <div class="footer">
+    LLM Council · getrecompose.com Legal Review · June 27, 2026<br>
+    Methodology adapted from <a href="https://x.com/karpathy" style="color:#aaa;">Andrej Karpathy's LLM Council</a>.
+    Published by <a href="https://instagram.com/tenfoldmarc" style="color:#aaa;">@tenfoldmarc</a>.
+  </div>
+
+</div>
+</body>
+</html>
